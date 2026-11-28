@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HoldReady: response pack for frozen Stripe and Square funds (preview)</title>
+<meta name="description" content="A filled-in response pack for small merchants whose Stripe or Square funds were just held. Preview, waitlist only.">
+<style>
+  :root{
+    --ink:#14213d; --muted:#51607a; --bg:#f6f8fc; --card:#ffffff; --line:#dfe5ef;
+    --brand:#1f5eff; --brand-d:#1747c2; --accent:#ffb703; --ok:#117a4d; --warn-bg:#fff7e0; --warn-line:#f1d27a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--brand)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .banner{background:var(--warn-bg);border-bottom:1px solid var(--warn-line);font-size:14.5px;padding:9px 0;text-align:center}
+  header.top{background:#fff;border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;letter-spacing:-.02em;font-size:21px;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--brand)}
+  .btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:12px;border:0;font-size:17px;cursor:pointer;box-shadow:0 6px 16px rgba(31,94,255,.25);transition:background .15s,transform .05s}
+  .btn:hover{background:var(--brand-d)}
+  .btn:active{transform:translateY(1px)}
+  .btn.small{padding:9px 16px;font-size:15px;box-shadow:none}
+  .btn.ghost{background:transparent;color:var(--brand);box-shadow:none;border:2px solid var(--brand)}
+  .hero{background:linear-gradient(180deg,#eaf0ff 0%,var(--bg) 100%);padding:64px 0 48px}
+  .hero .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+  .eyebrow{display:inline-block;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:13.5px;font-weight:600;padding:5px 12px;border-radius:999px;margin-bottom:16px}
+  h1{font-size:clamp(30px,5.2vw,48px);line-height:1.12;letter-spacing:-.025em;margin:0 0 18px}
+  .lead{font-size:19px;color:var(--muted);margin:0 0 26px}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .fine{font-size:14px;color:var(--muted);margin-top:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px rgba(20,33,61,.07)}
+  .panel h3{margin:0 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .price{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px}
+  .price small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .panel ul{list-style:none;margin:14px 0 0;padding:0}
+  .panel li{padding:7px 0 7px 28px;position:relative;border-top:1px solid var(--line);font-size:15.5px}
+  .panel li:first-child{border-top:0}
+  .panel li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+  section{padding:56px 0}
+  section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(25px,3.6vw,34px);letter-spacing:-.02em;line-height:1.2;margin:0 0 12px}
+  .sub{color:var(--muted);max-width:680px;margin:0 0 30px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card .n{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:15.5px}
+  .inc{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .inc div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .inc b{display:block;margin-bottom:2px}
+  .inc span{color:var(--muted);font-size:15px}
+  .callout{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--radius);padding:18px 22px;margin-top:26px;font-size:16px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 20px;margin-bottom:12px}
+  summary{cursor:pointer;font-weight:700;padding:16px 0;list-style:none;position:relative;padding-right:28px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:0;top:12px;font-size:24px;color:var(--brand);font-weight:500}
+  details[open] summary::after{content:"–"}
+  details p{margin:0 0 16px;color:var(--muted)}
+  .final{text-align:center;background:var(--ink);color:#fff;border-radius:20px;padding:44px 24px}
+  .final h2{color:#fff}
+  .final p{color:#c9d3ea;max-width:620px;margin:0 auto 22px}
+  .final .btn{background:var(--accent);color:#14213d;box-shadow:none}
+  .final .btn:hover{background:#ffc83a}
+  .fields{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 24px;padding:0;list-style:none}
+  .fields li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;font-size:14px;color:#e6ecfa}
+  footer{padding:36px 0 56px;color:var(--muted);font-size:14px}
+  footer .disc{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:18px}
+  footer .disc strong{color:var(--ink)}
+  @media (max-width:820px){
+    .hero{padding:40px 0 32px}
+    .hero .grid{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .inc{grid-template-columns:1fr}
+    section{padding:40px 0}
+    header.top .btn.small{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">Preview. HoldReady is an early test. Payments are not live. You can only join the waitlist or request a pack, and you will not be charged.</div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top">Hold<span>Ready</span></a>
+    <a class="btn small" data-cta href="#request">Request your pack</a>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <div class="wrap grid">
+    <div>
+      <span class="eyebrow">For small US service businesses on Stripe or Square</span>
+      <h1>Your money was just held. Get your response pack ready today.</h1>
+      <p class="lead">When Stripe or Square pauses payouts or holds your funds, you are asked for documents fast. HoldReady gives you a filled-in pack: a checklist, an evidence list, a timeline and a draft response letter, so you can reply clearly and keep following up.</p>
+      <div class="cta-row">
+        <a class="btn" data-cta href="#request">Request your pack</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+      <p class="fine">Planned price: $49 one time. Not charged today. Payments are not live yet. We cannot promise that any funds will be released.</p>
+    </div>
+    <aside class="panel" aria-label="Offer summary">
+      <h3>The emergency pack</h3>
+      <div class="price">$49 <small>planned, one time</small></div>
+      <ul>
+        <li>Triage checklist for the first hour</li>
+        <li>Timeline log to track every contact</li>
+        <li>Evidence list for invoices, contracts, proof of work, messages and ID</li>
+        <li>Draft response letters for Stripe and for Square</li>
+        <li>Follow-up schedule and backup-processor steps</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">This is a hands-on service in its test phase. Each pack is filled in by a person from what you send. It is not an automated tool.</p>
+    <div class="cards">
+      <div class="card"><div class="n">1</div><h3>Tell us what happened</h3><p>Fill in a short form: your business type, the processor, the amount held, the date, and a few lines about what you were told.</p></div>
+      <div class="card"><div class="n">2</div><h3>We fill in your pack</h3><p>We prepare your pack as a Google Doc: your facts in the timeline, your documents sorted into the evidence list, and a response letter drafted for your processor.</p></div>
+      <div class="card"><div class="n">3</div><h3>You send it and follow up</h3><p>You review the pack, correct anything, and send it to the processor yourself through its own form. The pack includes a follow-up schedule to keep the case moving.</p></div>
+    </div>
+    <p class="fine">While payments are not live, step 1 puts you on the waitlist. Nothing is charged or sent until we contact you about the next step.</p>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <h2>What is in the pack</h2>
+    <p class="sub">The structure follows what Stripe and Square say in their own public help pages about holds, reserves, information requests and dispute evidence.</p>
+    <div class="inc">
+      <div><b>Triage checklist</b><span>Work out in the first hour what kind of hold it is: paused payouts, a reserve, a review or a restriction. Note the deadlines.</span></div>
+      <div><b>Timeline log</b><span>One place to record dates, quotes from notices, what you sent and what was said back.</span></div>
+      <div><b>Evidence inventory</b><span>Invoices, contracts, proof of work or delivery, customer messages, refund and chargeback history, and business verification documents, each with a gap column.</span></div>
+      <div><b>Response letters</b><span>Draft letters with fill-in blanks for Stripe and for Square. Short, factual and polite.</span></div>
+      <div><b>Follow-up cadence</b><span>A day-by-day rhythm for check-ins and escalation, so you neither go quiet nor spam support.</span></div>
+      <div><b>Backup-processor steps</b><span>How to set up a second way to get paid while the first is on hold.</span></div>
+      <div><b>What not to do</b><span>Common mistakes that can make a hold worse.</span></div>
+      <div><b>Sources</b><span>Links to the processors' public pages that the pack relies on.</span></div>
+    </div>
+    <div class="callout"><strong>Honest limits.</strong> The processor decides what happens to your funds. A complete pack can make your reply clearer and faster to send. It does not guarantee a release, and we cannot say how long a review will take.</div>
+  </div>
+</section>
+
+<section class="alt" id="faq">
+  <div class="wrap">
+    <h2>Questions, answered plainly</h2>
+    <p class="sub">&nbsp;</p>
+    <details><summary>Will this get my money released?</summary><p>We can't promise that. Stripe or Square makes the decision. The pack helps you respond completely and keep a clear record. Some merchants who send everything may still wait, and some holds run for weeks or longer.</p></details>
+    <details><summary>Are you part of Stripe or Square?</summary><p>No. HoldReady is independent. It is not affiliated with, endorsed by or connected to Stripe or Square. Those names belong to their owners.</p></details>
+    <details><summary>Is this legal or financial advice?</summary><p>No. It is a set of templates and an organised checklist. If a large amount, a termination or a legal claim is involved, speak to a licensed attorney or accountant.</p></details>
+    <details><summary>Can I pay right now?</summary><p>Not yet. Payments are not live. The planned price is $49 one time. Join the waitlist or request a pack and we'll get in touch when payments open. Nothing is charged through this page.</p></details>
+    <details><summary>Who is this for?</summary><p>Small US service businesses, such as contractors, installers, freelancers and seasonal trades, who take card payments or deposits through Stripe or Square and have just had funds held, payouts paused or a review opened. Other processors may be added later.</p></details>
+    <details><summary>How fast will I get my pack?</summary><p>The pack is prepared by hand during this test phase. We'll tell you the expected time when payments open. We won't promise a same-day turnaround that we can't deliver.</p></details>
+    <details><summary>What do I need to send you?</summary><p>Only the short form to begin with. Never send passwords, full card numbers, or government ID through the form. If documents are needed later, we will tell you how to share them safely.</p></details>
+    <details><summary>What happens to the details I enter?</summary><p>They are used to contact you about the pack and to decide whether to build this service. They are stored in a private Google account. They are not sold or shared for advertising.</p></details>
+    <details><summary>Do you have reviews or customer numbers?</summary><p>No. This is a new test, so there are no testimonials or customer counts to show. We would rather say so than make something up.</p></details>
+  </div>
+</section>
+
+<section id="request">
+  <div class="wrap">
+    <div class="final">
+      <h2>Request your pack or join the waitlist</h2>
+      <p>It takes about two minutes. You will not be charged. We will contact you when payments open, or sooner if we need a detail about your hold.</p>
+      <ul class="fields" aria-label="What the form asks for">
+        <li>Name</li><li>Email</li><li>Business type</li><li>Processor</li><li>Amount held</li><li>Date of hold</li><li>Short description</li><li>Consent</li>
+      </ul>
+      <a class="btn" data-cta href="#request" id="mainCta">Request your pack</a>
+      <p class="fine" id="formNote" style="color:#c9d3ea;margin-top:16px"></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="disc">
+      <strong>Disclaimer.</strong> HoldReady provides document templates and organising tools only. It is not legal, financial, tax or accounting advice, and it does not create an attorney-client or advisor relationship. HoldReady is not affiliated with, endorsed by, or sponsored by Stripe, Inc. or Block, Inc. (Square). Stripe and Square are trademarks of their respective owners and are used here only to describe the services the pack relates to. HoldReady cannot influence processor decisions and does not guarantee that funds will be released or when. Use at your own risk.
+    </div>
+    <div>HoldReady is an early-stage test. Planned price shown is not an offer to sell and nothing can be bought on this page yet.</div>
+  </div>
+</footer>
+
+<script>
+  // Set this to the published Google Form link. All "Request your pack" buttons then open it.
+  var FORM_URL = "https://docs.google.com/forms/d/1wsqKKJlGmFwsTqDxxKEh0bvhyRYvCiBdohj-q8t6VGA/viewform";
+
+  (function () {
+    var ctas = document.querySelectorAll("[data-cta]");
+    var note = document.getElementById("formNote");
+    if (FORM_URL) {
+      for (var i = 0; i < ctas.length; i++) {
+        ctas[i].setAttribute("href", FORM_URL);
+        ctas[i].setAttribute("target", "_blank");
+        ctas[i].setAttribute("rel", "noopener");
+      }
+      if (note) note.textContent = "The form opens in a new tab. It is hosted on Google Forms.";
+    }
+  })();
+</script>
+</body>
+</html>
